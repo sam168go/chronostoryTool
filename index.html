@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>倒數計時器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>倒數計時器</h1>
+
+    <form id="add-form" class="add-form" autocomplete="off">
+      <label class="field">
+        <span>頻道</span>
+        <input type="number" id="channel" min="1" step="1" placeholder="12" required>
+      </label>
+      <label class="field">
+        <span>倒數分鐘</span>
+        <input type="number" id="minutes" min="1" step="1" placeholder="29" required>
+      </label>
+      <button type="submit" id="add">新增</button>
+      <button type="button" id="reset">重置</button>
+      <p class="error" id="add-error" role="alert"></p>
+    </form>
+
+    <div class="list-toolbar">
+      <label class="sort-field">
+        <span>排序</span>
+        <select id="sort-by">
+          <option value="created">新增順序</option>
+          <option value="channel-asc">頻道（小到大）</option>
+          <option value="channel-desc">頻道（大到小）</option>
+          <option value="remaining-asc">剩餘時間（少到多）</option>
+          <option value="remaining-desc">剩餘時間（多到少）</option>
+        </select>
+      </label>
+      <button type="button" id="clear-all" class="btn-clear-all">全部清除</button>
+    </div>
+
+    <ul id="timers" class="timers"></ul>
+    <p id="empty" class="empty">尚無計時，請於上方新增。</p>
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
