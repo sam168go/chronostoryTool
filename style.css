@@ -107,6 +107,14 @@ button:disabled {
 }
 .btn-clear-all:hover { background: #fecaca; }
 
+.btn-test-sound {
+  background: #e4e7eb;
+  color: #1f2933;
+}
+.btn-test-sound:hover { background: #cbd2d9; }
+
+.list-toolbar { flex-wrap: wrap; }
+
 .error {
   flex-basis: 100%;
   margin: 4px 0 0;

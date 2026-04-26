@@ -35,6 +35,24 @@
           <option value="remaining-desc">剩餘時間（多到少）</option>
         </select>
       </label>
+      <label class="sort-field">
+        <span>音效</span>
+        <select id="sound-type">
+          <option value="beep">預設嗶聲</option>
+          <option value="double">雙音</option>
+          <option value="triple">三連音</option>
+          <option value="alarm">鬧鐘</option>
+        </select>
+      </label>
+      <label class="sort-field">
+        <span>音量</span>
+        <select id="sound-volume">
+          <option value="high">大</option>
+          <option value="medium" selected>中</option>
+          <option value="low">小</option>
+        </select>
+      </label>
+      <button type="button" id="test-sound" class="btn-test-sound">試聽</button>
       <button type="button" id="clear-all" class="btn-clear-all">全部清除</button>
     </div>
 

@@ -1,12 +1,23 @@
 $(function () {
   const STORAGE_KEY = 'countdown.timers.v1';
   const SORT_KEY = 'countdown.sort.v1';
+  const SOUND_KEY = 'countdown.sound.v1';
+  const VOLUME_KEY = 'countdown.volume.v1';
+
+  const VOLUME_LEVELS = { high: 0.8, medium: 0.4, low: 0.15 };
+  const SOUND_TYPES = ['beep', 'double', 'triple', 'alarm'];
 
   let state = loadState();
   let editingId = null;
   let sortBy = localStorage.getItem(SORT_KEY) || 'created';
+  let soundType = localStorage.getItem(SOUND_KEY) || 'beep';
+  let volumeLevel = localStorage.getItem(VOLUME_KEY) || 'medium';
+  if (!SOUND_TYPES.includes(soundType)) soundType = 'beep';
+  if (!VOLUME_LEVELS[volumeLevel]) volumeLevel = 'medium';
 
   $('#sort-by').val(sortBy);
+  $('#sound-type').val(soundType);
+  $('#sound-volume').val(volumeLevel);
   render();
   setInterval(tickAll, 1000);
 
@@ -42,6 +53,22 @@ $(function () {
     sortBy = $(this).val();
     localStorage.setItem(SORT_KEY, sortBy);
     render();
+  });
+
+  $('#sound-type').on('change', function () {
+    soundType = $(this).val();
+    localStorage.setItem(SOUND_KEY, soundType);
+    playSound();
+  });
+
+  $('#sound-volume').on('change', function () {
+    volumeLevel = $(this).val();
+    localStorage.setItem(VOLUME_KEY, volumeLevel);
+    playSound();
+  });
+
+  $('#test-sound').on('click', function () {
+    playSound();
   });
 
   $('#clear-all').on('click', function () {
@@ -207,7 +234,7 @@ $(function () {
   }
 
   function fireAlert(t) {
-    beep();
+    playSound();
     if ('Notification' in window && Notification.permission === 'granted') {
       try {
         new Notification('倒數結束', { body: `頻道 ${t.channel} 時間到` });
@@ -218,23 +245,49 @@ $(function () {
   }
 
   let audioCtx = null;
-  function beep() {
+  function playSound() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = 880;
-      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.4, audioCtx.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.8);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.85);
+      const peak = VOLUME_LEVELS[volumeLevel] || VOLUME_LEVELS.medium;
+      const t0 = audioCtx.currentTime;
+      switch (soundType) {
+        case 'double':
+          tone(t0,        0.18, 880,  peak, 'sine');
+          tone(t0 + 0.25, 0.18, 880,  peak, 'sine');
+          break;
+        case 'triple':
+          tone(t0,       0.12, 1046, peak, 'square');
+          tone(t0 + 0.18, 0.12, 1046, peak, 'square');
+          tone(t0 + 0.36, 0.12, 1046, peak, 'square');
+          break;
+        case 'alarm':
+          for (let i = 0; i < 4; i++) {
+            tone(t0 + i * 0.35,        0.18, 1200, peak, 'sawtooth');
+            tone(t0 + i * 0.35 + 0.18, 0.15, 800,  peak, 'sawtooth');
+          }
+          break;
+        case 'beep':
+        default:
+          tone(t0, 0.8, 880, peak, 'sine');
+          break;
+      }
     } catch (_) {
       // Audio not available; silent fallback.
     }
+  }
+
+  function tone(startAt, duration, freq, peak, type) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), startAt + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + duration + 0.05);
   }
 
   let notifyAsked = false;
