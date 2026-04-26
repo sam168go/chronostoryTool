@@ -5,7 +5,7 @@ $(function () {
   const VOLUME_KEY = 'countdown.volume.v1';
 
   const VOLUME_LEVELS = { high: 0.8, medium: 0.4, low: 0.15 };
-  const SOUND_TYPES = ['beep', 'double', 'triple', 'alarm'];
+  const SOUND_TYPES = ['beep', 'double', 'triple', 'alarm', 'arpeggio', 'chime'];
 
   let state = loadState();
   let editingId = null;
@@ -19,6 +19,7 @@ $(function () {
   $('#sound-type').val(soundType);
   $('#sound-volume').val(volumeLevel);
   render();
+  updateStatusStrip();
   setInterval(tickAll, 1000);
 
   $('#add-form').on('submit', function (e) {
@@ -41,6 +42,7 @@ $(function () {
     $('#channel').focus();
     requestNotifyPermission();
     render();
+    updateStatusStrip();
   });
 
   $('#reset').on('click', function () {
@@ -78,12 +80,13 @@ $(function () {
     editingId = null;
     saveState();
     render();
+    updateStatusStrip();
   });
 
   $('#timers').on('click', '.btn-edit', function () {
     editingId = $(this).closest('li').data('id');
     render();
-    $('.row.editing .edit-channel').focus();
+    $('.timer-row.editing .edit-channel').focus();
   });
 
   $('#timers').on('click', '.btn-delete', function () {
@@ -92,6 +95,7 @@ $(function () {
     if (editingId === id) editingId = null;
     saveState();
     render();
+    updateStatusStrip();
   });
 
   $('#timers').on('click', '.btn-cancel', function () {
@@ -118,6 +122,7 @@ $(function () {
     editingId = null;
     saveState();
     render();
+    updateStatusStrip();
   });
 
   function parseField(sel) {
@@ -148,34 +153,46 @@ $(function () {
     $('#empty').hide();
 
     sortedView().forEach(t => {
-      const $li = $('<li>').addClass('row').attr('data-id', t.id);
+      const $li = $('<li>').addClass('timer-row').attr('data-id', t.id);
+      $li.css('--row-accent', channelAccent(t.channel));
+
       if (t.id === editingId) {
         $li.addClass('editing');
         const $form = $('<form>').addClass('edit-form');
         $('<label>').append(
-          $('<span>').text('頻道'),
+          $('<span>').text('CH 頻道'),
           $('<input type="number" min="1" step="1" required>')
             .addClass('edit-channel')
             .val(t.channel)
         ).appendTo($form);
         $('<label>').append(
-          $('<span>').text('分'),
+          $('<span>').text('MIN 分'),
           $('<input type="number" min="1" step="1" required>')
             .addClass('edit-minutes')
             .val(t.minutes)
         ).appendTo($form);
-        $('<button type="submit">').text('儲存').appendTo($form);
-        $('<button type="button">').addClass('btn-cancel').text('取消').appendTo($form);
+        $('<button type="submit">').text('儲存 SAVE').appendTo($form);
+        $('<button type="button">').addClass('btn-cancel').text('取消 CANCEL').appendTo($form);
         $('<p>').addClass('row-error').appendTo($form);
         $li.append($form);
       } else {
         const remaining = Math.max(0, t.endAt - Date.now());
         if (remaining === 0) $li.addClass('ended');
-        $('<span>').addClass('channel').text(`頻道 ${t.channel}`).appendTo($li);
+
+        const $tag = $('<span>').addClass('channel-tag');
+        $('<span>').addClass('ch-label').text('CH 頻道').appendTo($tag);
+        $('<span>').addClass('ch-num').text(String(t.channel).padStart(2, '0')).appendTo($tag);
+        $tag.appendTo($li);
+
         $('<span>').addClass('remaining').text(formatMMSS(remaining)).appendTo($li);
-        $('<span>').addClass('total').text(`(${t.minutes} 分)`).appendTo($li);
-        $('<button type="button">').addClass('btn-edit').text('編輯').appendTo($li);
-        $('<button type="button">').addClass('btn-delete').text('刪除').appendTo($li);
+
+        const $meta = $('<span>').addClass('total-meta');
+        $('<span>').text('TOTAL').appendTo($meta);
+        $('<b>').text(`${t.minutes} MIN`).appendTo($meta);
+        $meta.appendTo($li);
+
+        $('<button type="button">').addClass('btn-row btn-edit').text('編輯 EDIT').appendTo($li);
+        $('<button type="button">').addClass('btn-row danger btn-delete').text('刪除 DEL').appendTo($li);
       }
       $ul.append($li);
     });
@@ -223,6 +240,7 @@ $(function () {
     });
     if (changed) saveState();
     if (sortByRemaining && editingId === null && state.length > 1) reorderDom();
+    updateStatusStrip();
   }
 
   function reorderDom() {
@@ -267,6 +285,16 @@ $(function () {
             tone(t0 + i * 0.35 + 0.18, 0.15, 800,  peak, 'sawtooth');
           }
           break;
+        case 'arpeggio': {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, i) => tone(t0 + i * 0.12, 0.18, f, peak, 'triangle'));
+          break;
+        }
+        case 'chime': {
+          const notes = [1318.5, 1108.7, 880, 659.25];
+          notes.forEach((f, i) => tone(t0 + i * 0.22, 0.55, f, peak * 0.85, 'sine'));
+          break;
+        }
         case 'beep':
         default:
           tone(t0, 0.8, 880, peak, 'sine');
@@ -298,6 +326,23 @@ $(function () {
       notifyAsked = true;
       Notification.requestPermission();
     }
+  }
+
+  function channelAccent(ch) {
+    const hue = (ch * 47) % 360;
+    return `hsl(${hue} 80% 62%)`;
+  }
+
+  function updateStatusStrip() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    $('#local-time').text(`${hh}:${mm}:${ss}`);
+
+    const t = Date.now();
+    const active = state.filter(x => x.endAt - t > 0).length;
+    $('#active-count').text(String(active).padStart(2, '0'));
   }
 
   function formatMMSS(ms) {

@@ -3,30 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>倒數計時器</title>
+  <title>頻道倒數 · CHANNEL OPS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=JetBrains+Mono:wght@400;500;700;800&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="container">
-    <h1>倒數計時器</h1>
+  <main class="console">
+    <header class="console-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◆</span>
+        <h1>
+          <span class="brand-cn">頻道倒數</span>
+          <span class="brand-en">CHANNEL OPS / v1</span>
+        </h1>
+      </div>
+      <div class="status-strip" aria-live="polite">
+        <span><i class="dot" aria-hidden="true"></i>ACTIVE <b id="active-count">00</b></span>
+        <span class="status-divider">/</span>
+        <span>SYS <b id="local-time">--:--:--</b></span>
+      </div>
+    </header>
 
-    <form id="add-form" class="add-form" autocomplete="off">
-      <label class="field">
-        <span>頻道</span>
-        <input type="number" id="channel" min="1" step="1" placeholder="12" required>
-      </label>
-      <label class="field">
-        <span>倒數分鐘</span>
-        <input type="number" id="minutes" min="1" step="1" placeholder="29" required>
-      </label>
-      <button type="submit" id="add">新增</button>
-      <button type="button" id="reset">重置</button>
-      <p class="error" id="add-error" role="alert"></p>
-    </form>
+    <section class="panel">
+      <div class="panel-label">// 新增頻道 · NEW CHANNEL</div>
+      <form id="add-form" autocomplete="off">
+        <label class="field">
+          <span>CH 頻道</span>
+          <input type="number" id="channel" min="1" step="1" placeholder="12" required>
+        </label>
+        <label class="field">
+          <span>MIN 分鐘</span>
+          <input type="number" id="minutes" min="1" step="1" placeholder="29" required>
+        </label>
+        <div class="form-actions">
+          <button type="submit" id="add">＋ 啟動 START</button>
+          <button type="button" id="reset">重置 RESET</button>
+        </div>
+        <p class="error" id="add-error" role="alert"></p>
+      </form>
+    </section>
 
-    <div class="list-toolbar">
-      <label class="sort-field">
-        <span>排序</span>
+    <section class="toolbar" aria-label="控制台">
+      <div class="control">
+        <span class="control-label">SORT 排序</span>
         <select id="sort-by">
           <option value="created">新增順序</option>
           <option value="channel-asc">頻道（小到大）</option>
@@ -34,30 +55,42 @@
           <option value="remaining-asc">剩餘時間（少到多）</option>
           <option value="remaining-desc">剩餘時間（多到少）</option>
         </select>
-      </label>
-      <label class="sort-field">
-        <span>音效</span>
+      </div>
+      <div class="control">
+        <span class="control-label">SFX 音效</span>
         <select id="sound-type">
           <option value="beep">預設嗶聲</option>
           <option value="double">雙音</option>
           <option value="triple">三連音</option>
           <option value="alarm">鬧鐘</option>
+          <option value="arpeggio">上升琶音</option>
+          <option value="chime">下行鐘聲</option>
         </select>
-      </label>
-      <label class="sort-field">
-        <span>音量</span>
+      </div>
+      <div class="control">
+        <span class="control-label">VOL 音量</span>
         <select id="sound-volume">
-          <option value="high">大</option>
-          <option value="medium" selected>中</option>
-          <option value="low">小</option>
+          <option value="high">大 HIGH</option>
+          <option value="medium" selected>中 MID</option>
+          <option value="low">小 LOW</option>
         </select>
-      </label>
-      <button type="button" id="test-sound" class="btn-test-sound">試聽</button>
-      <button type="button" id="clear-all" class="btn-clear-all">全部清除</button>
-    </div>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" id="test-sound" class="btn-action">▶ 試聽</button>
+        <button type="button" id="clear-all" class="btn-action danger">✕ 全部清除</button>
+      </div>
+    </section>
 
-    <ul id="timers" class="timers"></ul>
-    <p id="empty" class="empty">尚無計時，請於上方新增。</p>
+    <section class="panel panel-list">
+      <div class="panel-label">// 計時中 · LIVE TIMERS</div>
+      <ul id="timers"></ul>
+      <p id="empty">// 尚無計時 — 請於上方新增頻道 //</p>
+    </section>
+
+    <footer class="console-footer">
+      <span>// LOCAL ONLY · 資料儲存於瀏覽器 //</span>
+      <span class="footer-tick">■ ■ ■ ▪ ▪ ▫</span>
+    </footer>
   </main>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
