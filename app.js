@@ -22,6 +22,37 @@ $(function () {
   updateStatusStrip();
   setInterval(tickAll, 1000);
 
+  $('.tabs').on('click', '.tab', function () {
+    const target = $(this).data('tab');
+    $('.tab').removeClass('is-active').attr('aria-selected', 'false');
+    $(this).addClass('is-active').attr('aria-selected', 'true');
+    $('.tab-panel').removeClass('is-active').attr('hidden', true);
+    $('#tab-' + target).addClass('is-active').removeAttr('hidden');
+  });
+
+  $('#cmd-tbody').on('click', '.btn-copy', function () {
+    const $btn = $(this);
+    const cmd = $btn.data('cmd');
+    const done = function () {
+      const original = $btn.text();
+      $btn.addClass('copied').text('已複製');
+      setTimeout(function () { $btn.removeClass('copied').text(original); }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cmd).then(done, function () { fallbackCopy(cmd); done(); });
+    } else {
+      fallbackCopy(cmd);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    const $ta = $('<textarea>').val(text).css({ position: 'fixed', top: 0, left: 0, opacity: 0 }).appendTo('body');
+    $ta[0].select();
+    try { document.execCommand('copy'); } catch (e) {}
+    $ta.remove();
+  }
+
   $('#add-form').on('submit', function (e) {
     e.preventDefault();
     const channel = parseField('#channel');

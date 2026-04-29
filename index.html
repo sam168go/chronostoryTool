@@ -26,6 +26,12 @@
       </div>
     </header>
 
+    <nav class="tabs" role="tablist" aria-label="主功能頁籤">
+      <button type="button" class="tab is-active" role="tab" aria-selected="true" aria-controls="tab-timer" data-tab="timer">頻道倒數 · TIMER</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="tab-commands" data-tab="commands">常用指令 · COMMANDS</button>
+    </nav>
+
+    <div class="tab-panel is-active" id="tab-timer" role="tabpanel">
     <section class="panel">
       <div class="panel-label">// 新增頻道 · NEW CHANNEL</div>
       <form id="add-form" autocomplete="off">
@@ -86,6 +92,39 @@
       <ul id="timers"></ul>
       <p id="empty">// 尚無計時 — 請於上方新增頻道 //</p>
     </section>
+    </div>
+
+    <div class="tab-panel" id="tab-commands" role="tabpanel" hidden>
+      <section class="panel">
+        <div class="panel-label">// 常用指令 · COMMANDS</div>
+        <table class="cmd-table">
+          <thead>
+            <tr>
+              <th scope="col">指令</th>
+              <th scope="col">功能</th>
+              <th scope="col" class="col-copy">複製</th>
+            </tr>
+          </thead>
+          <tbody id="cmd-tbody">
+            <tr>
+              <td><code>/myrates</code></td>
+              <td>顯示現在倍率</td>
+              <td class="col-copy"><button type="button" class="btn-copy" data-cmd="/myrates">複製</button></td>
+            </tr>
+            <tr>
+              <td><code>/bossrespawn</code></td>
+              <td>boss重生時間</td>
+              <td class="col-copy"><button type="button" class="btn-copy" data-cmd="/bossrespawn">複製</button></td>
+            </tr>
+            <tr>
+              <td><code>/mswavatar</code></td>
+              <td>顯示紙娃娃</td>
+              <td class="col-copy"><button type="button" class="btn-copy" data-cmd="/mswavatar">複製</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
 
     <footer class="console-footer">
       <span>// LOCAL ONLY · 資料儲存於瀏覽器 //</span>

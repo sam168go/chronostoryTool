@@ -150,6 +150,105 @@ main.console {
   100% { box-shadow: 0 0 0 9px rgba(63, 185, 80, 0); }
 }
 
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--line-2);
+}
+.tab {
+  position: relative;
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-bottom: none;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 12px 22px;
+  cursor: pointer;
+  margin-right: -1px;
+  margin-bottom: -1px;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.tab:hover { color: var(--text); }
+.tab.is-active {
+  color: var(--bg);
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: var(--amber);
+}
+
+.tab-panel { display: none; }
+.tab-panel.is-active { display: block; }
+
+/* ---------- Commands table ---------- */
+.cmd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+}
+.cmd-table thead th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--amber);
+  border-bottom: 1px solid var(--line-2);
+  font-weight: 700;
+}
+.cmd-table tbody td {
+  padding: 14px;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13px;
+  color: var(--text);
+  vertical-align: middle;
+}
+.cmd-table tbody tr:last-child td { border-bottom: none; }
+.cmd-table tbody tr:hover { background: rgba(255, 176, 0, 0.04); }
+.cmd-table code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cyan);
+  background: rgba(86, 212, 221, 0.08);
+  padding: 4px 10px;
+  border: 1px solid rgba(86, 212, 221, 0.2);
+  letter-spacing: 1px;
+}
+.cmd-table .col-copy { text-align: right; width: 1%; white-space: nowrap; }
+
+.btn-copy {
+  height: 32px;
+  padding: 0 16px;
+  background: transparent;
+  border: 1px solid var(--line-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.btn-copy:hover { color: var(--amber); border-color: var(--amber); }
+.btn-copy.copied {
+  color: var(--bg);
+  background: var(--green);
+  border-color: var(--green);
+}
+
 /* ---------- Panel ---------- */
 .panel {
   position: relative;
@@ -599,4 +698,8 @@ main.console {
   .field { flex: 1 1 calc(50% - 8px); }
   .form-actions { flex-basis: 100%; }
   .toolbar-actions { margin-left: 0; flex-basis: 100%; }
+  .tab { padding: 10px 14px; letter-spacing: 2px; font-size: 11px; flex: 1; text-align: center; }
+  .cmd-table thead th, .cmd-table tbody td { padding: 10px 8px; }
+  .cmd-table code { font-size: 12px; padding: 3px 6px; }
+  .btn-copy { padding: 0 10px; font-size: 10px; letter-spacing: 1px; }
 }
