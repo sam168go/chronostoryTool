@@ -1,6 +1,8 @@
-# 倒數計時器
+# ChronostoryTool
 
 純前端的多頻道倒數計時工具，使用 HTML + jQuery，無需後端。
+
+頁尾提供連結至 [ChronoStory](https://maplestoryworlds.nexon.com/zh-tw/play/6697fa1ed9cd4de7bea6daffed99a637) 遊戲頁面。
 
 ## 使用方式
 
