@@ -55,7 +55,7 @@ $(function () {
 
   $('#add-form').on('submit', function (e) {
     e.preventDefault();
-    const channel = parseField('#channel');
+    const channel = $('#channel').val().trim();
     const minutes = parseField('#minutes');
     const err = validate(channel, minutes, null);
     if (err) return showError(err);
@@ -138,7 +138,7 @@ $(function () {
     e.preventDefault();
     const $row = $(this).closest('li');
     const id = $row.data('id');
-    const channel = parseInt($row.find('.edit-channel').val(), 10);
+    const channel = $row.find('.edit-channel').val().trim();
     const minutes = parseInt($row.find('.edit-minutes').val(), 10);
     const err = validate(channel, minutes, id);
     if (err) {
@@ -163,7 +163,7 @@ $(function () {
   }
 
   function validate(channel, minutes, ignoreId) {
-    if (!Number.isInteger(channel) || channel < 1) return '頻道必須為正整數';
+    if (typeof channel !== 'string' || channel.length === 0) return '頻道不能為空';
     if (!Number.isInteger(minutes) || minutes < 1) return '倒數分鐘必須為大於 0 的整數';
     const dup = state.some(t => t.channel === channel && t.id !== ignoreId);
     if (dup) return `頻道 ${channel} 已存在`;
@@ -192,7 +192,7 @@ $(function () {
         const $form = $('<form>').addClass('edit-form');
         $('<label>').append(
           $('<span>').text('CH 頻道'),
-          $('<input type="number" min="1" step="1" required>')
+          $('<input type="text" required>')
             .addClass('edit-channel')
             .val(t.channel)
         ).appendTo($form);
@@ -277,6 +277,11 @@ $(function () {
   function reorderDom() {
     const $ul = $('#timers');
     const ordered = sortedView();
+    const orderedIds = ordered.map(t => t.id);
+    const currentIds = $ul.find('li').get().map(el => $(el).data('id'));
+
+    if (orderedIds.every((id, i) => id === currentIds[i])) return;
+
     ordered.forEach(t => {
       $ul.append($ul.find(`li[data-id="${t.id}"]`));
     });
